@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konec únikové hry – Tajenka</title>
+<style>
+body, html {
+  margin:0;
+  padding:0;
+  height:100%;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  flex-direction:column;
+  color:white;
+}
+
+.end-card {
+  background: rgba(0,0,0,0.7);
+  padding: 40px 50px;
+  border-radius: 25px;
+  text-align:center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  max-width:500px;
+  transition: all 0.5s ease;
+  position:relative;
+  z-index:1;
+}
+
+.end-card h1 {
+  font-size:2.5em;
+  margin-bottom:20px;
+  color:white;
+}
+
+input[type="text"] {
+  padding:15px;
+  font-size:18px;
+  border-radius:10px;
+  border:2px solid #007bff;
+  width:80%;
+  margin-bottom:20px;
+  transition:0.3s;
+  background-color:white;
+  color:black;
+}
+
+.input-correct { border-color: green; background-color: #d4ffd4; }
+.input-wrong { border-color: red; background-color: #ffd4d4; }
+
+button {
+  padding:12px 25px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  background-color:#ff9800;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+button:hover { background-color:#e68900; }
+
+.result-message {
+  margin-top:20px;
+  font-size:1.5em;
+  font-weight:bold;
+  position:relative;
+  z-index:2;
+  background: linear-gradient(90deg, #ff0, #f0f, #0ff, #0f0, #f00, #00f);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: colorShift 5s linear infinite;
+}
+
+@keyframes colorShift {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.emoji {
+  position:absolute;
+  font-size:2em;
+  pointer-events:none;
+  animation: float 4s infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px) rotate(0deg);}
+  50% { transform: translateY(-25px) rotate(180deg);}
+  100% { transform: translateY(0px) rotate(360deg);}
+}
+</style>
+</head>
+<body>
+
+<div class="end-card" id="end-card">
+  <h1>Tajenka</h1>
+  <p>Zadejte 5místný kód:</p>
+  <input type="text" id="code-input" placeholder="XXXXX" maxlength="5">
+  <br>
+  <button onclick="checkCode()">Odeslat</button>
+  <div class="result-message" id="result"></div>
+</div>
+
+<script>
+function removeDiacritics(str) {
+  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+// Vytvoření emoji po celé obrazovce
+function createEmojiParticles() {
+  const emojis = ['🎉','✨','🥳','🎊','🎈','🍾','🎇','🎆'];
+  for(let i=0;i<40;i++){ // zvýšeno z 15 na 40
+    const span = document.createElement('span');
+    span.className = 'emoji';
+    span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    span.style.top = Math.random()*window.innerHeight + 'px';
+    span.style.left = Math.random()*window.innerWidth + 'px';
+    span.style.animationDuration = (3 + Math.random()*2)+'s';
+    document.body.appendChild(span);
+  }
+}
+
+function checkCode() {
+  const codeInput = document.getElementById("code-input");
+  const resultDiv = document.getElementById("result");
+  const code = removeDiacritics(codeInput.value.trim().toUpperCase());
+
+  // Odstranění starých emoji
+  const old = document.querySelectorAll('.emoji');
+  old.forEach(e => e.remove());
+
+  if(code === "SKOLA"){
+    codeInput.classList.remove("input-wrong");
+    codeInput.classList.add("input-correct");
+    resultDiv.textContent = "🎉 Gratulujeme! Děkuji za hraní mé únikové hry! 🎉";
+    createEmojiParticles();
+  } else {
+    codeInput.classList.remove("input-correct");
+    codeInput.classList.add("input-wrong");
+    resultDiv.textContent = "";
+  }
+}
+</script>
+
+</body>
+</html>
